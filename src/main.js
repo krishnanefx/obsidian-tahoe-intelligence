@@ -47,9 +47,15 @@ export default class TahoeIntelligencePlugin extends Plugin {
 
   async startBackground() {
     const ok = await this.engine.start();
-    if (!ok) return this.refreshStatus();
-    await this.index.load();
-    if (this.engine.embedReady) this.index.start();
+    // Off a Mac there's no helper, so no meaning index; Ollama still writes,
+    // and Related matches notes by the words they share.
+    const offMac = !ok && this.engine.state.helper === "unsupported";
+    if (!ok && !offMac) return this.refreshStatus();
+    if (offMac) this.index.wordsOnly();
+    else {
+      await this.index.load();
+      if (this.engine.embedReady) this.index.start();
+    }
     await this.triage.load();
     if (this.settings.features.triage) this.triage.start();
     features.startBackground(this);

@@ -1,4 +1,4 @@
-import { PluginSettingTab, Setting, Notice } from "obsidian";
+import { PluginSettingTab, Setting, Notice, Platform } from "obsidian";
 import { ensureAccess } from "./features/calendar";
 import { knownFolders } from "./vault";
 
@@ -101,7 +101,9 @@ class IntelligenceSettingTab extends PluginSettingTab {
     new Setting(containerEl).setName("Model").setHeading();
     const st = p.engine.state;
     const apple =
-      st.llm === "available"
+      st.helper === "unsupported"
+        ? "Needs a Mac. Ollama is used instead."
+        : st.llm === "available"
         ? "Ready — runs on this Mac, free and private."
         : st.helper === "building"
           ? "Setting up…"
@@ -132,14 +134,18 @@ class IntelligenceSettingTab extends PluginSettingTab {
       });
     });
     const idx = p.index;
-    new Setting(containerEl)
+    const indexRow = new Setting(containerEl)
       .setName("Meaning index")
       .setDesc(
         st.embed === "available"
           ? `${idx.size.toLocaleString()} notes understood${idx.progress ? ` — reading ${idx.progress.done}/${idx.progress.total}` : ""}. Kept on this Mac, not synced.`
-          : "Apple's text embeddings aren't ready on this Mac yet."
-      )
-      .addButton((b) =>
+          : st.helper === "unsupported"
+            ? "Needs a Mac (Apple's text embeddings). Related notes match by shared words instead."
+            : "Apple's text embeddings aren't ready on this Mac yet."
+      );
+    // Off a Mac there's nothing to rebuild.
+    if (st.helper !== "unsupported")
+      indexRow.addButton((b) =>
         b.setButtonText("Rebuild").onClick(() => {
           idx.entries.clear();
           idx.invalidate();
@@ -152,6 +158,8 @@ class IntelligenceSettingTab extends PluginSettingTab {
     // Tools
     new Setting(containerEl).setName("Tools").setHeading();
     for (const [key, name, desc] of FEATURE_ROWS) {
+      // Reminders and Calendar are the Mac's own apps.
+      if (!Platform.isMacOS && (key === "reminders" || key === "calendar")) continue;
       new Setting(containerEl)
         .setName(name)
         .setDesc(desc)
@@ -338,7 +346,7 @@ class IntelligenceSettingTab extends PluginSettingTab {
       .setName("Leave out")
       .setDesc("Folders the models should ignore, comma-separated.")
       .addTextArea((t) =>
-        t.setValue((s.excludeFolders || []).join(", ")).onChange(async (v) => ((s.excludeFolders = v.split(",").map((x) => x.trim()).filter(Boolean)), await save()))
+        t.setValue((s.excludeFolders || []).join(", ")).onChange(async (v) => ((s.excludeFolders = v.split(",").map((x) => x.trim().replace(/\\/g, "/").replace(/\/+$/, "")).filter(Boolean)), await save()))
       );
     containerEl.createDiv({ cls: "tahoe-source-link" }).createEl("a", { text: "Source, issues and ideas on GitHub", href: "https://github.com/krishnanefx/obsidian-tahoe-intelligence" });
   }

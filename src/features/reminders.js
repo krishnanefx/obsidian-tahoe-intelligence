@@ -17,7 +17,7 @@
  * stops syncing.
  */
 
-import { Notice, TFile, debounce, normalizePath } from "obsidian";
+import { Notice, TFile, debounce, normalizePath, Platform } from "obsidian";
 import { knownFolders, isoDate, ensureFolder } from "../vault";
 import { alert } from "../ui";
 
@@ -349,7 +349,7 @@ function register(plugin) {
 }
 
 function startBackground(plugin) {
-  if (plugin.reminders && plugin.settings.remindersOn) plugin.reminders.start();
+  if (plugin.reminders && plugin.settings.remindersOn && Platform.isMacOS) plugin.reminders.start();
 }
 
 export { register, startBackground, parseTask, rewriteTask, RemindersSync };

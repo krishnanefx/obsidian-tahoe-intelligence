@@ -93,6 +93,7 @@ function validDate(s) {
 // Lines that are already tasks don't need finding again.
 function withoutTasks(raw) {
   return raw
+    .replace(/\r\n?/g, "\n")
     .replace(/^---\n[\s\S]*?\n---\n?/, "")
     .split("\n")
     .filter((l) => !/^\s*[-*+]\s+\[.\]/.test(l))

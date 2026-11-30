@@ -303,6 +303,14 @@ class SemanticIndex {
     }
   }
 
+  // No embeddings here (not a Mac): ready at once, and empty, so what uses
+  // the index carries on with shared words.
+  wordsOnly() {
+    this.ready = true;
+    this.plugin.refreshStatus();
+    this.emit();
+  }
+
   get progress() {
     if (!this.running || !this.total) return null;
     return { done: this.total - this.queue.length, total: this.total };

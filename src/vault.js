@@ -5,6 +5,7 @@ import { TFile, TFolder, getAllTags, normalizePath } from "obsidian";
 // Note text without front matter, code blocks or embeds, with links as plain words.
 function plainText(raw) {
   return String(raw || "")
+    .replace(/\r\n?/g, "\n") // a note saved by a Windows app
     .replace(/^---\n[\s\S]*?\n---\n?/, "")
     .replace(/```[\s\S]*?```/g, " ")
     .replace(/!\[\[[^\]]*\]\]/g, " ")

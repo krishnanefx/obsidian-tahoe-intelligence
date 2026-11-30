@@ -93,7 +93,7 @@ class RelatedView extends ItemView {
       try {
         near = index.nearest(await index.embedText(`${file.basename}\n${text}`), { k: this.plugin.settings.relatedCount || SHOW, min: 0.2, exclude: new Set([file.path]) });
       } catch {
-        return this.empty(el, "Related notes need Apple Intelligence on this Mac.");
+        return this.empty(el, this.plugin.engine.state.helper === "unsupported" ? "Nothing shares enough words with this note yet. (Related by meaning needs a Mac.)" : "Related notes need Apple Intelligence on this Mac.");
       }
       if (this.currentFile() !== file) return;
     }

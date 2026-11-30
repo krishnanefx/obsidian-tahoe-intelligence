@@ -188,7 +188,9 @@ class Engine {
   }
 
   async ollamaModels() {
-    if (this.state.ollama) return this.state.ollama;
+    // Kept once some are found; until then, asked again each time, so Ollama
+    // started (or a model pulled) after Obsidian is seen without a restart.
+    if (this.state.ollama && this.state.ollama.length) return this.state.ollama;
     const models = await new Promise((resolve) => {
       const req = http.get({ host: "127.0.0.1", port: 11434, path: "/api/tags", timeout: 1500 }, (res) => {
         let body = "";
@@ -235,7 +237,7 @@ class Engine {
   generate(opts) {
     return this.serial(async () => {
       const p = await this.provider();
-      if (!p) throw Object.assign(new Error("Turn on Apple Intelligence in System Settings, or install Ollama, to use this."), { code: "unavailable" });
+      if (!p) throw Object.assign(new Error(Platform.isMacOS ? "Turn on Apple Intelligence in System Settings, or install Ollama, to use this." : "Start Ollama and download a model (ollama pull llama3.2), then try again."), { code: "unavailable" });
       if (p.kind === "ollama") return this.generateOllama(p.model, opts);
       let text = "";
       const msg = await this.request(
@@ -319,7 +321,7 @@ class Engine {
 
   async embed(texts) {
     await this.start();
-    if (!this.embedReady) throw Object.assign(new Error("Text embeddings aren't available on this Mac yet"), { code: "unavailable" });
+    if (!this.embedReady) throw Object.assign(new Error(this.state.helper === "unsupported" ? "This needs a Mac: it uses Apple's text embeddings." : "Text embeddings aren't available on this Mac yet"), { code: "unavailable" });
     const msg = await this.request({ op: "embed", texts });
     const bytes = Buffer.from(msg.vectors, "base64");
     const all = new Float32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 4);

@@ -11,7 +11,7 @@
  * Follow-up questions keep the conversation; "Save as note" files the answer.
  */
 
-import { Modal, MarkdownRenderer, Component, Notice, TFile, setIcon } from "obsidian";
+import { Modal, MarkdownRenderer, Component, Notice, TFile, setIcon, Platform } from "obsidian";
 import { clip } from "../engine";
 import { noteText, knownFolders, safeName, uniquePath, ensureFolder, isoDate } from "../vault";
 import { aiIcon, showError } from "../ui";
@@ -309,7 +309,8 @@ class AskModal extends Modal {
 }
 
 function register(plugin) {
-  const open = () => new AskModal(plugin).open();
+  // Answers are found by meaning, with Apple's text embeddings.
+  const open = () => (Platform.isMacOS ? new AskModal(plugin).open() : new Notice("Ask your notes needs a Mac: it finds answers with Apple's text embeddings."));
   plugin.addCommand({ id: "ask-vault", name: "Ask your notes…", icon: "message-circle-question", callback: open });
   plugin.addRibbonIcon("message-circle-question", "Ask your notes", open);
 }
