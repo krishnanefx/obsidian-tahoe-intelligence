@@ -201,7 +201,8 @@ class IntelligenceSettingTab extends PluginSettingTab {
         .addText((t) => t.setPlaceholder(p.reminders ? p.reminders.inboxNotePath() : "Reminders.md").setValue(s.reminderInbox).onChange(async (v) => ((s.reminderInbox = v.trim()), await save())));
     }
 
-    if (s.features.calendar !== false) {
+    // Calendar is the Mac's own app: its settings stay hidden elsewhere, even when synced settings have it on.
+    if (s.features.calendar !== false && Platform.isMacOS) {
       new Setting(containerEl).setName("Calendar").setHeading();
       const calRow = new Setting(containerEl).setName("Calendars").setDesc("Checking…");
       p.engine.calendarAccess(false).then((a) => {
@@ -348,7 +349,7 @@ class IntelligenceSettingTab extends PluginSettingTab {
       .addTextArea((t) =>
         t.setValue((s.excludeFolders || []).join(", ")).onChange(async (v) => ((s.excludeFolders = v.split(",").map((x) => x.trim().replace(/\\/g, "/").replace(/\/+$/, "")).filter(Boolean)), await save()))
       );
-    containerEl.createDiv({ cls: "tahoe-source-link" }).createEl("a", { text: "Source, issues and ideas on GitHub", href: "https://github.com/krishnanefx/obsidian-tahoe-intelligence" });
+    { const source = containerEl.createDiv({ cls: "tahoe-source-link" }); source.createEl("a", { text: "Source, issues and ideas on GitHub", href: "https://github.com/krishnanefx/obsidian-tahoe-intelligence" }); source.appendText(". If it's useful to you, a star there helps others find it."); }
   }
 }
 
