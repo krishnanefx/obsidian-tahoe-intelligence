@@ -124,7 +124,7 @@ class ReviewModal extends Modal {
 
     try {
       // 1. One line per note that changed.
-      const s1 = this.step(changed.length ? `Reading ${changed.length} notes you worked on…` : "No project or area notes changed this week");
+      const s1 = this.step(changed.length ? `Reading ${changed.length} ${changed.length === 1 ? "note" : "notes"} you worked on…` : "No project or area notes changed this week");
       const summaries = [];
       let i = 0;
       for (const f of changed) {
@@ -140,7 +140,7 @@ class ReviewModal extends Modal {
         });
         summaries.push({ file: f, summary: String(r.summary || "").trim().replace(/\s+/g, " ") });
       }
-      s1.done(changed.length ? `Read ${changed.length} notes` : undefined);
+      s1.done(changed.length ? `Read ${changed.length} ${changed.length === 1 ? "note" : "notes"}` : undefined);
 
       // 2. Tasks.
       const s2 = this.step("Gathering open tasks…");

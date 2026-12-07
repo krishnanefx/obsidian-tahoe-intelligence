@@ -320,7 +320,7 @@ class PropertiesJob {
       this.plugin.saveSettings();
     }
     if (!this.state.queue.length && this.pending.length && !this.plugin.settings.propertyAutoApply) {
-      const n = new Notice(`Property suggestions are ready for ${this.pending.length} notes — click to review`, 10000);
+      const n = new Notice(`Property suggestions are ready for ${this.pending.length} ${this.pending.length === 1 ? "note" : "notes"} — click to review`, 10000);
       n.noticeEl.addEventListener("click", () => this.review());
     }
   }

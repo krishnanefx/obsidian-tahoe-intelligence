@@ -125,7 +125,7 @@ class MocModal extends Modal {
         return new Notice(files.length ? "Only one note — nothing to map yet" : "No notes to map");
       }
 
-      const s1 = this.step(list, `Reading ${files.length} notes…`);
+      const s1 = this.step(list, `Reading ${files.length} ${files.length === 1 ? "note" : "notes"}…`);
       const items = [];
       for (let i = 0; i < files.length; i++) {
         if (this.closed) return;
@@ -133,7 +133,7 @@ class MocModal extends Modal {
         items.push({ file: files[i], title: files[i].basename, summary: await summary(plugin, files[i]) });
       }
       plugin.saveSettings();
-      s1.done(`Read ${files.length} notes`);
+      s1.done(`Read ${files.length} ${files.length === 1 ? "note" : "notes"}`);
 
       const s2 = this.step(list, "Grouping…");
       // Titles must be unique for the model to pick them.
