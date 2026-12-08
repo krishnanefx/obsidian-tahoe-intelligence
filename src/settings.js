@@ -138,7 +138,7 @@ class IntelligenceSettingTab extends PluginSettingTab {
       .setName("Meaning index")
       .setDesc(
         st.embed === "available"
-          ? `${idx.size.toLocaleString()} notes understood${idx.progress ? ` — reading ${idx.progress.done}/${idx.progress.total}` : ""}. Kept on this Mac, not synced.`
+          ? `${idx.size.toLocaleString()} ${idx.size === 1 ? "note" : "notes"} understood${idx.progress ? ` — reading ${idx.progress.done}/${idx.progress.total}` : ""}. Kept on this Mac, not synced.`
           : st.helper === "unsupported"
             ? "Needs a Mac (Apple's text embeddings). Related notes match by shared words instead."
             : "Apple's text embeddings aren't ready on this Mac yet."

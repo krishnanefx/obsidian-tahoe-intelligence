@@ -161,7 +161,7 @@ class MocModal extends Modal {
       }
       const rest = titles.filter((t) => !placed.has(t));
       if (rest.length) groups.push({ heading: "Other", notes: rest });
-      s2.done(`${groups.length} groups`);
+      s2.done(`${groups.length} ${groups.length === 1 ? "group" : "groups"}`);
 
       const target = normalizePath(`${outFolder ? `${outFolder}/` : ""}Map of ${safeName(name)}.md`);
       const byTitle = new Map(items.map((x) => [x.title, x]));
