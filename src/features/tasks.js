@@ -40,8 +40,8 @@ function resolveWhen(phrase, today = new Date()) {
   if (/\b(today|tonight|this evening)\b/.test(p)) return isoDate(base);
   if (/\bday after (tomorrow|tmrw)\b/.test(p)) return isoDate(addDays(base, 2));
   if (/\btomorrow\b/.test(p)) return isoDate(addDays(base, 1));
-  if ((m = /\bin (\d+|a|one|two|three|four|five|six|seven|ten) (day|days|week|weeks)\b/.exec(p))) {
-    const n = { a: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, ten: 10 }[m[1]] || Number(m[1]);
+  if ((m = /\bin (\d+|a|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve) (day|days|week|weeks)\b/.exec(p))) {
+    const n = { a: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 }[m[1]] || Number(m[1]);
     return isoDate(addDays(base, /week/.test(m[2]) ? n * 7 : n));
   }
   if (/\b(this )?weekend\b/.test(p)) return isoDate(addDays(base, (6 - base.getDay() + 7) % 7 || (base.getDay() === 6 ? 0 : 7)));
