@@ -40,10 +40,16 @@ function resolveWhen(phrase, today = new Date()) {
   if (/\b(today|tonight|this evening)\b/.test(p)) return isoDate(base);
   if (/\bday after (tomorrow|tmrw)\b/.test(p)) return isoDate(addDays(base, 2));
   if (/\btomorrow\b/.test(p)) return isoDate(addDays(base, 1));
-  if ((m = /\bin (\d+|a|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve) (day|days|week|weeks)\b/.exec(p))) {
+  if ((m = /\bin (\d+|a|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve) (day|days|week|weeks|month|months)\b/.exec(p))) {
     const n = { a: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 }[m[1]] || Number(m[1]);
+    if (/month/.test(m[2])) {
+      // The same day of the month, or the month's last day when it hasn't that many days.
+      const last = new Date(base.getFullYear(), base.getMonth() + n + 1, 0).getDate();
+      return isoDate(new Date(base.getFullYear(), base.getMonth() + n, Math.min(base.getDate(), last)));
+    }
     return isoDate(addDays(base, /week/.test(m[2]) ? n * 7 : n));
   }
+  if (/\bend of (the |this )?month\b/.test(p)) return isoDate(new Date(base.getFullYear(), base.getMonth() + 1, 0));
   if (/\b(this )?weekend\b/.test(p)) return isoDate(addDays(base, (6 - base.getDay() + 7) % 7 || (base.getDay() === 6 ? 0 : 7)));
   if (/\bnext week\b/.test(p)) return isoDate(addDays(base, ((8 - base.getDay()) % 7) || 7));
   if (/\bend of (the )?week\b/.test(p)) return isoDate(addDays(base, (5 - base.getDay() + 7) % 7));
