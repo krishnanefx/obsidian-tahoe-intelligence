@@ -37,10 +37,12 @@ function resolveWhen(phrase, today = new Date()) {
   const base = new Date(today.getFullYear(), today.getMonth(), today.getDate());
   let m;
   if ((m = /\b(\d{4})-(\d{2})-(\d{2})\b/.exec(p))) return validDate(`${m[1]}-${m[2]}-${m[3]}`);
-  if (/\b(today|tonight|this evening)\b/.test(p)) return isoDate(base);
   if (/\bday after (tomorrow|tmrw)\b/.test(p)) return isoDate(addDays(base, 2));
   if (/\btomorrow\b/.test(p)) return isoDate(addDays(base, 1));
-  if ((m = /\bin (\d+|a|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve) (day|days|week|weeks|month|months)\b/.exec(p))) {
+  const COUNT = "\\d+|a|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve";
+  // "in five days", and "a week from today" / "2 weeks from now"
+  if ((m = new RegExp(`\\bin (${COUNT}) (day|days|week|weeks|month|months)\\b|\\b(${COUNT}) (day|days|week|weeks|month|months) from (?:now|today)\\b`).exec(p))) {
+    m = [m[0], m[1] || m[3], m[2] || m[4]];
     const n = { a: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 }[m[1]] || Number(m[1]);
     if (/month/.test(m[2])) {
       // The same day of the month, or the month's last day when it hasn't that many days.
@@ -49,6 +51,8 @@ function resolveWhen(phrase, today = new Date()) {
     }
     return isoDate(addDays(base, /week/.test(m[2]) ? n * 7 : n));
   }
+  // After the counts, so "a week from today" is a week out, not today.
+  if (/\b(today|tonight|this evening)\b/.test(p)) return isoDate(base);
   if (/\bend of (the |this )?month\b/.test(p)) return isoDate(new Date(base.getFullYear(), base.getMonth() + 1, 0));
   if (/\b(this )?weekend\b/.test(p)) return isoDate(addDays(base, (6 - base.getDay() + 7) % 7 || (base.getDay() === 6 ? 0 : 7)));
   if (/\bnext week\b/.test(p)) return isoDate(addDays(base, ((8 - base.getDay()) % 7) || 7));
@@ -57,11 +61,12 @@ function resolveWhen(phrase, today = new Date()) {
   for (let i = 0; i < 12; i++) {
     const name = MONTHS[i];
     const short = name.slice(0, 3);
-    const re = new RegExp(`\\b(?:${name}|${short}\\.?)\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b|\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?(?:${name}|${short})\\b`);
+    const re = new RegExp(`\\b(?:${name}|${short}\\.?)\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s+(\\d{4}))?\\b|\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?(?:${name}|${short})(?:,?\\s+(\\d{4}))?\\b`);
     if ((m = re.exec(p))) {
-      const day = Number(m[1] || m[2]);
-      let d = new Date(base.getFullYear(), i, day);
-      if (d < addDays(base, -30)) d = new Date(base.getFullYear() + 1, i, day);
+      const day = Number(m[1] || m[3]);
+      const year = Number(m[2] || m[4]); // "December 3, 2027": a year that's written is the year
+      let d = new Date(year || base.getFullYear(), i, day);
+      if (!year && d < addDays(base, -30)) d = new Date(base.getFullYear() + 1, i, day);
       return d.getMonth() === i ? isoDate(d) : "";
     }
   }
