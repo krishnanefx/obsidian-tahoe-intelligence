@@ -53,6 +53,7 @@ function resolveWhen(phrase, today = new Date()) {
   }
   // After the counts, so "a week from today" is a week out, not today.
   if (/\b(today|tonight|this evening)\b/.test(p)) return isoDate(base);
+  if (/\bend of (the |this )?year\b/.test(p)) return isoDate(new Date(base.getFullYear(), 11, 31));
   if (/\bend of (the |this )?month\b/.test(p)) return isoDate(new Date(base.getFullYear(), base.getMonth() + 1, 0));
   if (/\b(this )?weekend\b/.test(p)) return isoDate(addDays(base, (6 - base.getDay() + 7) % 7 || (base.getDay() === 6 ? 0 : 7)));
   if (/\bnext week\b/.test(p)) return isoDate(addDays(base, ((8 - base.getDay()) % 7) || 7));
@@ -72,8 +73,12 @@ function resolveWhen(phrase, today = new Date()) {
   }
   // "10/14"
   if ((m = /\b(\d{1,2})\/(\d{1,2})\b/.exec(p))) {
-    const d = new Date(base.getFullYear(), Number(m[1]) - 1, Number(m[2]));
-    return isNaN(d) ? "" : isoDate(d < addDays(base, -30) ? new Date(base.getFullYear() + 1, d.getMonth(), d.getDate()) : d);
+    // "10/14" is month/day; "25/12" can only be day/month, so it reads that way.
+    const dayFirst = Number(m[1]) > 12 && Number(m[2]) <= 12;
+    const month = (dayFirst ? Number(m[2]) : Number(m[1])) - 1;
+    const day = dayFirst ? Number(m[1]) : Number(m[2]);
+    const d = new Date(base.getFullYear(), month, day);
+    return isNaN(d) || d.getMonth() !== month ? "" : isoDate(d < addDays(base, -30) ? new Date(base.getFullYear() + 1, d.getMonth(), d.getDate()) : d);
   }
   // A day of the month: "before the 20th", "on the 3rd"
   if ((m = /\bthe (\d{1,2})(?:st|nd|rd|th)\b/.exec(p))) {
