@@ -55,9 +55,17 @@ function resolveWhen(phrase, today = new Date()) {
   if (/\b(today|tonight|this evening)\b/.test(p)) return isoDate(base);
   if (/\bend of (the |this )?year\b/.test(p)) return isoDate(new Date(base.getFullYear(), 11, 31));
   if (/\bend of (the |this )?month\b/.test(p)) return isoDate(new Date(base.getFullYear(), base.getMonth() + 1, 0));
+  if (/\bend of next month\b/.test(p)) return isoDate(new Date(base.getFullYear(), base.getMonth() + 2, 0));
+  if (/\bnext month\b/.test(p)) {
+    // The same day next month, or its last day when it hasn't that many days.
+    const last = new Date(base.getFullYear(), base.getMonth() + 2, 0).getDate();
+    return isoDate(new Date(base.getFullYear(), base.getMonth() + 1, Math.min(base.getDate(), last)));
+  }
   if (/\b(this )?weekend\b/.test(p)) return isoDate(addDays(base, (6 - base.getDay() + 7) % 7 || (base.getDay() === 6 ? 0 : 7)));
+  // The Friday of next week, ahead of "next week" (which is its Monday).
+  if (/\bend of next week\b/.test(p)) return isoDate(addDays(base, (((8 - base.getDay()) % 7) || 7) + 4));
   if (/\bnext week\b/.test(p)) return isoDate(addDays(base, ((8 - base.getDay()) % 7) || 7));
-  if (/\bend of (the )?week\b/.test(p)) return isoDate(addDays(base, (5 - base.getDay() + 7) % 7));
+  if (/\bend of (the |this )?week\b/.test(p)) return isoDate(addDays(base, (5 - base.getDay() + 7) % 7));
   // Month and day: "October 14", "Oct 14th", "14 October"
   for (let i = 0; i < 12; i++) {
     const name = MONTHS[i];
