@@ -6,7 +6,7 @@ import { TFile, TFolder, getAllTags, normalizePath } from "obsidian";
 function plainText(raw) {
   return String(raw || "")
     .replace(/\r\n?/g, "\n") // a note saved by a Windows app
-    .replace(/^---\n[\s\S]*?\n---\n?/, "")
+    .replace(/^---\n(?:[\s\S]*?\n)?---[ \t]*(?:\n|$)/, "")
     .replace(/```[\s\S]*?```/g, " ")
     .replace(/!\[\[[^\]]*\]\]/g, " ")
     .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
