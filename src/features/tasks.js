@@ -91,9 +91,13 @@ function resolveWhen(phrase, today = new Date()) {
   // A day of the month: "before the 20th", "on the 3rd"
   if ((m = /\bthe (\d{1,2})(?:st|nd|rd|th)\b/.exec(p))) {
     const day = Number(m[1]);
-    let d = new Date(base.getFullYear(), base.getMonth(), day);
-    if (d < base) d = new Date(base.getFullYear(), base.getMonth() + 1, day);
-    return day >= 1 && day <= 31 ? isoDate(d) : "";
+    if (day < 1 || day > 31) return "";
+    // The next month that has that day (not February 30th rolling into March 2nd).
+    for (let k = 0; k < 14; k++) {
+      const d = new Date(base.getFullYear(), base.getMonth() + k, day);
+      if (d.getDate() === day && d >= base) return isoDate(d);
+    }
+    return "";
   }
   // Weekdays: "Friday", "by friday", "next Tuesday", "wednesday night"
   for (let i = 0; i < 7; i++) {
