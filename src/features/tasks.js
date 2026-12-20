@@ -41,15 +41,16 @@ function resolveWhen(phrase, today = new Date()) {
   if (/\btomorrow\b/.test(p)) return isoDate(addDays(base, 1));
   const COUNT = "\\d+|a|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve";
   // "in five days", and "a week from today" / "2 weeks from now"
-  if ((m = new RegExp(`\\bin (${COUNT}) (day|days|week|weeks|month|months)\\b|\\b(${COUNT}) (day|days|week|weeks|month|months) from (?:now|today)\\b`).exec(p))) {
+  if ((m = new RegExp(`\\bin (${COUNT}) (day|days|week|weeks|fortnights?|month|months|year|years)\\b|\\b(${COUNT}) (day|days|week|weeks|fortnights?|month|months|year|years) from (?:now|today)\\b`).exec(p))) {
     m = [m[0], m[1] || m[3], m[2] || m[4]];
     const n = { a: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 }[m[1]] || Number(m[1]);
-    if (/month/.test(m[2])) {
-      // The same day of the month, or the month's last day when it hasn't that many days.
-      const last = new Date(base.getFullYear(), base.getMonth() + n + 1, 0).getDate();
-      return isoDate(new Date(base.getFullYear(), base.getMonth() + n, Math.min(base.getDate(), last)));
+    if (/month|year/.test(m[2])) {
+      // The same day of the month, or the month's last day when it hasn't that many days (a year is 12 months).
+      const k = /year/.test(m[2]) ? n * 12 : n;
+      const last = new Date(base.getFullYear(), base.getMonth() + k + 1, 0).getDate();
+      return isoDate(new Date(base.getFullYear(), base.getMonth() + k, Math.min(base.getDate(), last)));
     }
-    return isoDate(addDays(base, /week/.test(m[2]) ? n * 7 : n));
+    return isoDate(addDays(base, /fortnight/.test(m[2]) ? n * 14 : /week/.test(m[2]) ? n * 7 : n));
   }
   // After the counts, so "a week from today" is a week out, not today.
   if (/\b(today|tonight|this evening)\b/.test(p)) return isoDate(base);
