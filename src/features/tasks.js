@@ -70,7 +70,7 @@ function resolveWhen(phrase, today = new Date()) {
   // Month and day: "October 14", "Oct 14th", "14 October"
   for (let i = 0; i < 12; i++) {
     const name = MONTHS[i];
-    const short = name.slice(0, 3);
+    const short = name.slice(0, 3) + (i === 8 ? "t?" : ""); // "Sep" and "Sept"
     const re = new RegExp(`\\b(?:${name}|${short}\\.?)\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s+(\\d{4}))?\\b|\\b(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?(?:${name}|${short})(?:,?\\s+(\\d{4}))?\\b`);
     if ((m = re.exec(p))) {
       const day = Number(m[1] || m[3]);
