@@ -22,6 +22,8 @@ Only include tasks that are in this note. Skip things that are already done, wis
 /* ---------- turning "by Friday" into a date, here rather than in the model ---------- */
 
 const WEEKDAYS = ["sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday"];
+// Short forms people write: "Tues", "Weds", "Thur", "Thurs".
+const WEEKDAY_SHORT = ["sun", "mon", "tues?", "weds?", "thu(?:rs?)?", "fri", "sat"];
 const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
 
 function addDays(d, n) {
@@ -102,13 +104,15 @@ function resolveWhen(phrase, today = new Date()) {
   }
   // Weekdays: "Friday", "by friday", "next Tuesday", "wednesday night"
   for (let i = 0; i < 7; i++) {
-    if (new RegExp(`\\b${WEEKDAYS[i]}s?\\b|\\b${WEEKDAYS[i].slice(0, 3)}\\b`).test(p)) {
+    if (new RegExp(`\\b${WEEKDAYS[i]}s?\\b|\\b(?:${WEEKDAY_SHORT[i]})\\b`).test(p)) {
       // The coming one ("next Friday" too, as most people mean it); today if it's today.
       let ahead = (i - base.getDay() + 7) % 7;
       if (ahead === 0 && /\bnext\b/.test(p)) ahead = 7;
       return isoDate(addDays(base, ahead));
     }
   }
+  // After the weekdays, so "end of day Friday" is Friday, not today.
+  if (/\b(this (morning|afternoon)|(end|close) of (the |business )?(day|business)|eod|cob)\b/.test(p)) return isoDate(base);
   return "";
 }
 
