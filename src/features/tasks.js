@@ -56,8 +56,13 @@ function resolveWhen(phrase, today = new Date()) {
   }
   // After the counts, so "a week from today" is a week out, not today.
   if (/\b(today|tonight|this evening)\b/.test(p)) return isoDate(base);
-  if (/\bend of (the |this )?year\b/.test(p)) return isoDate(new Date(base.getFullYear(), 11, 31));
-  if (/\bend of (the |this )?month\b/.test(p)) return isoDate(new Date(base.getFullYear(), base.getMonth() + 1, 0));
+  // "the 1st of next month", "15th of next month": that day of the month after, not the same day as today.
+  if ((m = /\b(\d{1,2})(?:st|nd|rd|th)? of next month\b/.exec(p)) && Number(m[1]) >= 1) {
+    const d = new Date(base.getFullYear(), base.getMonth() + 1, Number(m[1]));
+    return d.getMonth() === (base.getMonth() + 1) % 12 ? isoDate(d) : "";
+  }
+  if (/\b(?:end of (?:the |this )?year|eoy|last day of (?:the |this )?year)\b/.test(p)) return isoDate(new Date(base.getFullYear(), 11, 31));
+  if (/\b(?:end of (?:the |this )?month|eom|last day of (?:the |this )?month)\b/.test(p)) return isoDate(new Date(base.getFullYear(), base.getMonth() + 1, 0));
   if (/\bend of next month\b/.test(p)) return isoDate(new Date(base.getFullYear(), base.getMonth() + 2, 0));
   if (/\bnext month\b/.test(p)) {
     // The same day next month, or its last day when it hasn't that many days.
