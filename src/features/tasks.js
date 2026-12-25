@@ -39,8 +39,8 @@ function resolveWhen(phrase, today = new Date()) {
   const base = new Date(today.getFullYear(), today.getMonth(), today.getDate());
   let m;
   if ((m = /\b(\d{4})-(\d{2})-(\d{2})\b/.exec(p))) return validDate(`${m[1]}-${m[2]}-${m[3]}`);
-  if (/\bday after (tomorrow|tmrw)\b/.test(p)) return isoDate(addDays(base, 2));
-  if (/\btomorrow\b/.test(p)) return isoDate(addDays(base, 1));
+  if (/\bday after (tomorrow|tmrw|tmr|2moro|2morrow)\b/.test(p)) return isoDate(addDays(base, 2));
+  if (/\b(?:tomorrow|tmrw|tmr|2moro|2morrow)\b/.test(p)) return isoDate(addDays(base, 1));
   const COUNT = "\\d+|a|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve";
   // "in five days", and "a week from today" / "2 weeks from now"
   if ((m = new RegExp(`\\bin (${COUNT}) (day|days|week|weeks|fortnights?|month|months|year|years)\\b|\\b(${COUNT}) (day|days|week|weeks|fortnights?|month|months|year|years) from (?:now|today)\\b`).exec(p))) {
@@ -73,7 +73,7 @@ function resolveWhen(phrase, today = new Date()) {
   // The Friday of next week, ahead of "next week" (which is its Monday).
   if (/\bend of next week\b/.test(p)) return isoDate(addDays(base, (((8 - base.getDay()) % 7) || 7) + 4));
   if (/\bnext week\b/.test(p)) return isoDate(addDays(base, ((8 - base.getDay()) % 7) || 7));
-  if (/\bend of (the |this )?week\b/.test(p)) return isoDate(addDays(base, (5 - base.getDay() + 7) % 7));
+  if (/\b(?:end of (?:the |this )?week|eow)\b/.test(p)) return isoDate(addDays(base, (5 - base.getDay() + 7) % 7));
   // Month and day: "October 14", "Oct 14th", "14 October"
   for (let i = 0; i < 12; i++) {
     const name = MONTHS[i];
