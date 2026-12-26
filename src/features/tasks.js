@@ -64,11 +64,14 @@ function resolveWhen(phrase, today = new Date()) {
   if (/\b(?:end of (?:the |this )?year|eoy|last day of (?:the |this )?year)\b/.test(p)) return isoDate(new Date(base.getFullYear(), 11, 31));
   if (/\b(?:end of (?:the |this )?month|eom|last day of (?:the |this )?month)\b/.test(p)) return isoDate(new Date(base.getFullYear(), base.getMonth() + 1, 0));
   if (/\bend of next month\b/.test(p)) return isoDate(new Date(base.getFullYear(), base.getMonth() + 2, 0));
+  if (/\b(?:start|beginning) of next month\b/.test(p)) return isoDate(new Date(base.getFullYear(), base.getMonth() + 1, 1));
   if (/\bnext month\b/.test(p)) {
     // The same day next month, or its last day when it hasn't that many days.
     const last = new Date(base.getFullYear(), base.getMonth() + 2, 0).getDate();
     return isoDate(new Date(base.getFullYear(), base.getMonth() + 1, Math.min(base.getDate(), last)));
   }
+  // "next weekend" is the Saturday a week after this weekend's.
+  if (/\bnext weekend\b/.test(p)) return isoDate(addDays(base, ((6 - base.getDay() + 7) % 7 || (base.getDay() === 6 ? 0 : 7)) + 7));
   if (/\b(this )?weekend\b/.test(p)) return isoDate(addDays(base, (6 - base.getDay() + 7) % 7 || (base.getDay() === 6 ? 0 : 7)));
   // The Friday of next week, ahead of "next week" (which is its Monday).
   if (/\bend of next week\b/.test(p)) return isoDate(addDays(base, (((8 - base.getDay()) % 7) || 7) + 4));
