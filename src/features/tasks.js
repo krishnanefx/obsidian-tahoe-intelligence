@@ -34,7 +34,7 @@ function addDays(d, n) {
 
 // The next date matching a phrase, from today; "" if it isn't a date.
 function resolveWhen(phrase, today = new Date()) {
-  const p = String(phrase || "").toLowerCase().trim();
+  const p = String(phrase || "").toLowerCase().trim().replace(/\b(?:a )?couple of\b/g, "two").replace(/\ba few\b/g, "three"); // "in a couple of days" is two, "in a few days" three
   if (!p) return "";
   const base = new Date(today.getFullYear(), today.getMonth(), today.getDate());
   let m;
@@ -63,8 +63,10 @@ function resolveWhen(phrase, today = new Date()) {
   }
   if (/\b(?:end of (?:the |this )?year|eoy|last day of (?:the |this )?year)\b/.test(p)) return isoDate(new Date(base.getFullYear(), 11, 31));
   if (/\b(?:end of (?:the |this )?month|eom|last day of (?:the |this )?month)\b/.test(p)) return isoDate(new Date(base.getFullYear(), base.getMonth() + 1, 0));
-  if (/\bend of next month\b/.test(p)) return isoDate(new Date(base.getFullYear(), base.getMonth() + 2, 0));
-  if (/\b(?:start|beginning) of next month\b/.test(p)) return isoDate(new Date(base.getFullYear(), base.getMonth() + 1, 1));
+  if (/\b(?:start|beginning) of next year\b/.test(p)) return isoDate(new Date(base.getFullYear() + 1, 0, 1));
+  if (/\b(?:end of next year|last day of next year)\b/.test(p)) return isoDate(new Date(base.getFullYear() + 1, 11, 31));
+  if (/\b(?:end of next month|last day of next month)\b/.test(p)) return isoDate(new Date(base.getFullYear(), base.getMonth() + 2, 0));
+  if (/\b(?:(?:start|beginning) of|(?:the )?first (?:day )?of) next month\b/.test(p)) return isoDate(new Date(base.getFullYear(), base.getMonth() + 1, 1));
   if (/\bnext month\b/.test(p)) {
     // The same day next month, or its last day when it hasn't that many days.
     const last = new Date(base.getFullYear(), base.getMonth() + 2, 0).getDate();
