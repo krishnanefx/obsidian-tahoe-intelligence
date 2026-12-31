@@ -40,6 +40,12 @@ function resolveWhen(phrase, today = new Date()) {
   let m;
   if ((m = /\b(\d{4})-(\d{2})-(\d{2})\b/.exec(p))) return validDate(`${m[1]}-${m[2]}-${m[3]}`);
   if (/\bday after (tomorrow|tmrw|tmr|2moro|2morrow)\b/.test(p)) return isoDate(addDays(base, 2));
+  // "a week from tomorrow" is a week after tomorrow, not tomorrow.
+  if ((m = /\b(a|one|two|three|[1-9]) weeks? from (?:tomorrow|tmrw|tmr)\b/.exec(p))) return isoDate(addDays(base, 1 + 7 * ({ a: 1, one: 1, two: 2, three: 3 }[m[1]] || Number(m[1]))));
+  // "the same day next week", "this day next week": seven days on, not next Monday.
+  if (/\b(?:same|this) day next week\b/.test(p)) return isoDate(addDays(base, 7));
+  // "end of the quarter", "eoq": the last day of this calendar quarter.
+  if (/\b(?:end of (?:the |this )?quarter|eoq|last day of (?:the |this )?quarter)\b/.test(p)) return isoDate(new Date(base.getFullYear(), Math.floor(base.getMonth() / 3) * 3 + 3, 0));
   if (/\b(?:tomorrow|tmrw|tmr|2moro|2morrow)\b/.test(p)) return isoDate(addDays(base, 1));
   const COUNT = "\\d+|a|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve";
   // "in five days", and "a week from today" / "2 weeks from now"
