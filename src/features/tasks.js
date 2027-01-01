@@ -42,6 +42,13 @@ function resolveWhen(phrase, today = new Date()) {
   if (/\bday after (tomorrow|tmrw|tmr|2moro|2morrow)\b/.test(p)) return isoDate(addDays(base, 2));
   // "a week from tomorrow" is a week after tomorrow, not tomorrow.
   if ((m = /\b(a|one|two|three|[1-9]) weeks? from (?:tomorrow|tmrw|tmr)\b/.exec(p))) return isoDate(addDays(base, 1 + 7 * ({ a: 1, one: 1, two: 2, three: 3 }[m[1]] || Number(m[1]))));
+  // "a month from tomorrow", "2 months from tomorrow": the same day of the month after tomorrow, or that month's last day.
+  if ((m = /\b(a|one|two|three|[1-9]) (month|year)s? from (?:tomorrow|tmrw|tmr)\b/.exec(p))) {
+    const t = addDays(base, 1);
+    const k = ({ a: 1, one: 1, two: 2, three: 3 }[m[1]] || Number(m[1])) * (m[2] === "year" ? 12 : 1);
+    const last = new Date(t.getFullYear(), t.getMonth() + k + 1, 0).getDate();
+    return isoDate(new Date(t.getFullYear(), t.getMonth() + k, Math.min(t.getDate(), last)));
+  }
   // "the same day next week", "this day next week": seven days on, not next Monday.
   if (/\b(?:same|this) day next week\b/.test(p)) return isoDate(addDays(base, 7));
   // "end of the quarter", "eoq": the last day of this calendar quarter.
